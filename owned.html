@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YGO Deck &amp; Collection Companion</title>
+  <script>
+    const destination = new URL("index.html", location.href);
+    destination.searchParams.set("page", "owned");
+    const group = new URLSearchParams(location.search).get("group");
+    if (group) destination.searchParams.set("group", group);
+    location.replace(destination.href);
+  </script>
+</head>
+<body>
+  <p><a href="index.html?page=owned">Open owned cards</a></p>
+</body>
+</html>

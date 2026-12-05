@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YGO Deck &amp; Collection Companion</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="js/shared.js"></script>
+  <script defer src="js/owned-core.js"></script>
+  <script defer src="js/owned.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/wanted.js"></script>
+  <script defer src="js/deck-core.js"></script>
+  <script defer src="js/deck.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+
+<body>
+  <header>
+    <h1>YGO Deck &amp; Collection Companion</h1>
+    <nav aria-label="Main navigation">
+      <a id="deckNav" data-page="deck" href="index.html?page=deck">Deck checker</a>
+      <a id="ownedNav" data-page="owned" href="index.html?page=owned">Owned cards</a>
+      <a id="wantedNav" data-page="wanted" href="index.html?page=wanted">Wanted cards</a>
+      <a id="dataNav" data-page="data" href="index.html?page=data">Saved data</a>
+      <a id="aboutNav" data-page="about" href="index.html?page=about">About &amp; Help</a>
+    </nav>
+  </header>
+
+  <main id="deckPage">
+    <section class="deck-input-section">
+      <label for="file"><strong>Choose a decklist file</strong></label>
+      <div class="file-picker-row">
+        <input id="file" type="file" accept=".ydk,.txt,.pdf,application/pdf">
+        <p class="hint">Supports YDK files, plain-text card lists, and Neuron PDF decklists.</p>
+      </div>
+      <label for="decklistText"><strong>Or paste a card list</strong></label>
+      <textarea id="decklistText" rows="7"
+        placeholder="3x Ash Blossom &amp; Joyous Spring&#10;1x Called by the Grave"></textarea>
+      <button id="readDecklistText" type="button">Read pasted list</button>
+    </section>
+
+    <section class="deck-results-section">
+      <div class="format-picker">
+        <label for="banlistFormat"><strong>Banlist format:</strong></label>
+        <select id="banlistFormat">
+          <option value="TCG">TCG</option>
+          <option value="OCG">OCG</option>
+          <option value="Goat">Goat</option>
+          <option value="__add__">+ Add banlist</option>
+        </select>
+      </div>
+
+      <section id="manualBanlistPanel" hidden>
+        <label for="manualBanlist"><strong id="manualBanlistTitle">Manual banlist</strong></label>
+        <textarea id="manualBanlist" rows="8"
+          placeholder="0x Forbidden Card&#10;1x Limited Card&#10;2x Semi-Limited Card"></textarea>
+        <div class="manual-banlist-actions">
+          <button id="saveManualBanlist" type="button">Save banlist</button>
+          <button id="deleteManualBanlist" class="danger-action" type="button" hidden>Delete banlist</button>
+        </div>
+      </section>
+
+      <div class="result-filter-control">
+        <label for="resultFilter"><strong>Show cards:</strong></label>
+        <select id="resultFilter">
+          <option value="all">All cards</option>
+          <option value="legal">Legal cards</option>
+          <option value="banned">Banned cards</option>
+        </select>
+      </div>
+      <div class="results-scroll" hidden>
+        <table id="results">
+          <thead>
+            <tr>
+              <th>Card</th>
+              <th>In deck</th>
+              <th>Owned in list(s)</th>
+              <th id="formatLimitHeader">TCG limit</th>
+              <th>Still need</th>
+              <th>On wanted list?</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="neededSection" hidden>
+      <h2>Cards still needed</h2>
+      <p id="deckConclusion" hidden></p>
+      <div class="needed-card-lists">
+        <section class="needed-card-list" aria-labelledby="otherNeededTitle">
+          <label id="otherNeededTitle" for="output"><strong>Cards not on your wanted list</strong></label>
+          <div class="needed-card-list-row">
+            <textarea id="output" placeholder="Needed cards not on your wanted list will appear here."
+              spellcheck="false"></textarea>
+            <div class="needed-card-list-options" aria-label="Actions for needed cards not on your wanted list">
+              <div class="needed-owned-action">
+                <button type="button" data-needed-action="add-owned" data-list="other" disabled>Add to Owned
+                  Cards</button>
+                <select id="otherNeededGroup" data-owned-group="other"
+                  aria-label="Choose owned list for cards not on your wanted list"></select>
+              </div>
+              <button type="button" data-list-action="copy" data-list="other" disabled>Copy</button>
+              <button type="button" data-list-action="download" data-list="other" disabled>Download</button>
+              <button id="moveOtherToWanted" type="button" data-needed-action="move-wanted" data-list="other"
+                disabled>Move to wanted</button>
+            </div>
+          </div>
+          <details class="individual-card-assignment" hidden>
+            <summary>Add individual cards to owned lists</summary>
+            <div class="individual-needed-entries" data-individual-entries="other"></div>
+          </details>
+        </section>
+        <section class="needed-card-list" aria-labelledby="wantedNeededTitle">
+          <label id="wantedNeededTitle" for="wantedOutput"><strong>Cards already on your wanted list</strong></label>
+          <div class="needed-card-list-row">
+            <textarea id="wantedOutput" placeholder="Needed cards already on your wanted list will appear here."
+              spellcheck="false"></textarea>
+            <div class="needed-card-list-options" aria-label="Actions for needed cards already on your wanted list">
+              <div class="needed-owned-action">
+                <button type="button" data-needed-action="add-owned" data-list="wanted" disabled>Add to Owned
+                  Cards</button>
+                <select id="wantedNeededGroup" data-owned-group="wanted"
+                  aria-label="Choose owned list for cards already on your wanted list"></select>
+              </div>
+              <button type="button" data-list-action="copy" data-list="wanted" disabled>Copy</button>
+              <button type="button" data-list-action="download" data-list="wanted" disabled>Download</button>
+              <button id="removeFromWanted" type="button" data-needed-action="remove-wanted" data-list="wanted"
+                disabled>Remove from wanted</button>
+            </div>
+          </div>
+          <details class="individual-card-assignment" hidden>
+            <summary>Add individual cards to owned lists</summary>
+            <div class="individual-needed-entries" data-individual-entries="wanted"></div>
+          </details>
+        </section>
+      </div>
+      <div class="result-history-actions" aria-label="Undo or redo result actions">
+        <button id="undoResultAction" type="button" disabled>
+          <img src="assets/Undo.png" alt="" aria-hidden="true">Undo
+        </button>
+        <button id="redoResultAction" type="button" disabled>
+          Redo<img src="assets/Undo.png" alt="" aria-hidden="true">
+        </button>
+      </div>
+    </section>
+    <p id="deckStatus" aria-live="polite"></p>
+  </main>
+
+  <main id="ownedPage" hidden>
+    <section class="owned-search" aria-labelledby="ownedSearchTitle">
+      <label id="ownedSearchTitle" for="ownedCardSearch"><strong>Find an owned card</strong></label>
+      <div class="owned-search-control">
+        <img src="assets/Search.png" alt="" aria-hidden="true">
+        <input id="ownedCardSearch" type="search" placeholder="Search cards in your collections">
+      </div>
+      <div id="ownedCardSearchResults" class="owned-search-results" aria-live="polite" hidden></div>
+    </section>
+    <section class="collections-section" aria-labelledby="collectionsTitle">
+      <div class="section-heading">
+        <div>
+          <h3 id="collectionsTitle">Collections</h3>
+          <p class="hint">Organize your card lists into collections.</p>
+        </div>
+      </div>
+      <div id="groupCategories" class="group-categories" aria-label="Collections"></div>
+    </section>
+
+    <section id="ownedEditor" class="owned-editor is-hidden" aria-labelledby="activeListTitle" aria-hidden="true">
+      <div class="owned-editor-heading">
+        <div>
+          <h3 id="activeListTitle">Cards</h3>
+          <p id="activeCollectionName" class="hint"></p>
+        </div>
+        <div class="group-controls" aria-label="Card list actions">
+          <button id="renameGroup" type="button">Rename</button>
+          <button id="deleteGroup" class="danger-action" type="button">Delete</button>
+        </div>
+      </div>
+
+      <label for="owned"><strong>Cards in this list</strong></label>
+      <textarea id="owned" placeholder="2x Card Name"></textarea>
+      <div class="owned-editor-actions">
+        <button id="saveOwned" type="button">Save list</button>
+        <button id="clearOwned" type="button">Clear list</button>
+      </div>
+    </section>
+    <p id="ownedStatus" aria-live="polite"></p>
+  </main>
+
+  <main id="wantedPage" hidden>
+    <p class="hint">Keep a personal list of cards to find. Use one card per line, optionally prefixed with a quantity
+      such as "3x".</p>
+    <label for="wantedCards"><strong>Wanted cards</strong></label>
+    <textarea id="wantedCards" placeholder="3x Ash Blossom &amp; Joyous Spring"></textarea>
+    <div class="wanted-actions">
+      <button id="saveWanted" type="button">Save wanted cards</button>
+      <button id="clearWanted" type="button">Clear list</button>
+    </div>
+    <p id="wantedStatus" aria-live="polite"></p>
+  </main>
+
+  <main id="dataPage" hidden>
+    <p class="hint">Download a JSON backup of your owned cards, collections, card lists, wanted cards, and banlist
+      settings. Import a backup to restore those saved items; importing replaces the current saved data in this browser.
+    </p>
+    <button id="exportData" type="button">Download saved data</button>
+    <button id="importDataButton" type="button">Import saved data</button>
+    <input id="importDataFile" type="file" accept=".json,application/json" hidden>
+    <p id="dataStatus" aria-live="polite"></p>
+  </main>
+
+  <main id="aboutPage" hidden>
+    <h2>About &amp; Help</h2>
+    <p>YGO Deck &amp; Collection Companion helps you compare a deck with your owned and wanted cards, and organize your collections. 
+      Your lists are stored locally in this browser as JSON data.</p>
+    <h3>Check a deck</h3>
+    <ol>
+      <li>Choose a YDK, text, or Neuron PDF decklist, or paste a card list and select <strong>Read pasted list</strong>.</li>
+      <li>Choose a banlist format and use the results to see what you own, what you still need, and which cards are
+        wanted.</li>
+      <li>Add needed cards to an owned list, move them to your wanted list, or use Undo and Redo for changes made from
+        the results.</li>
+    </ol>
+    <h3>Manage your cards</h3>
+    <p>On <strong>Owned cards</strong>, create collections and lists, select a list to edit it, or search for a card
+      across your saved lists. On <strong>Wanted cards</strong>, keep the cards you are looking for.</p>
+    <h3>Back up your data</h3>
+    <p>Use <strong>Saved data</strong> to download a backup of your collections, owned cards, wanted cards, and banlist
+      settings. Importing a backup replaces the saved data in this browser.</p>
+  </main>
+
+  <dialog id="wantedDuplicateDialog" aria-labelledby="wantedDuplicateTitle">
+    <form method="dialog">
+      <h2 id="wantedDuplicateTitle">This card is already wanted</h2>
+      <p id="wantedDuplicateMessage"></p>
+      <label class="duplicate-decision-setting">
+        <input id="applyWantedDecision" type="checkbox">
+        Apply this choice to all remaining duplicates
+      </label>
+      <div class="duplicate-decision-actions">
+        <button type="submit" value="skip">Skip this card</button>
+        <button type="submit" value="add">Add more copies</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="nameItemDialog" aria-labelledby="nameItemTitle">
+    <form id="nameItemForm">
+      <h2 id="nameItemTitle">Create a card list</h2>
+      <p id="nameItemDescription"></p>
+      <label for="nameItemInput">Name</label>
+      <input id="nameItemInput" type="text" maxlength="60" required>
+      <p id="nameItemError" class="dialog-error" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="cancelNameItem" type="button">Cancel</button>
+        <button id="saveNameItem" class="primary-action" type="submit">Create list</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="deleteItemDialog" aria-labelledby="deleteItemTitle">
+    <h2 id="deleteItemTitle">Delete card list?</h2>
+    <p id="deleteItemMessage"></p>
+    <div class="dialog-actions">
+      <button id="cancelDeleteItem" type="button">Cancel</button>
+      <button id="confirmDeleteItem" class="danger-action" type="button">Delete</button>
+    </div>
+  </dialog>
+</body>
+
+</html>
